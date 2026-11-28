@@ -1,28 +1,28 @@
 <!doctype html><html><head><meta charset="utf-8"><title>MER Nexo CRM</title>
-<style>@page{size:A3 landscape;margin:10mm}body{margin:0;padding:32px;background:#fff;font-family:Inter,system-ui,sans-serif}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 16px;color:#475467;font-size:13px}</style></head>
-<body><h1>Modelo Entidad-Relación · Nexo CRM</h1><p>Entregable 2 · Base de datos MySQL (InnoDB, utf8mb4)</p>
+<style>@page{size:A3 landscape;margin:10mm}body{margin:0;padding:32px;background:#fff;font-family:Inter,system-ui,sans-serif}</style></head>
+<body>
 <pre class="mermaid">
 erDiagram
-  ROLES ||--o{ USUARIOS : "asigna"
-  ROLES ||--o{ ROL_PERMISO : "tiene"
-  PERMISOS ||--o{ ROL_PERMISO : "se otorga en"
-  USUARIOS |o--o{ EMPRESAS : "es responsable de"
-  USUARIOS |o--o{ CONTACTOS : "es responsable de"
-  USUARIOS ||--o{ OPORTUNIDADES : "gestiona"
-  USUARIOS ||--o{ ACTIVIDADES : "realiza"
-  USUARIOS ||--o{ NOTAS : "escribe"
-  USUARIOS ||--o{ ARCHIVOS : "sube"
-  USUARIOS ||--o{ NOTIFICACIONES : "recibe"
-  EMPRESAS |o--o{ CONTACTOS : "emplea"
-  EMPRESAS ||--o{ OPORTUNIDADES : "genera"
-  CONTACTOS |o--o{ OPORTUNIDADES : "participa en"
-  CONTACTOS |o--o{ ACTIVIDADES : "involucra"
-  CONTACTOS ||--o{ NOTAS : "tiene"
-  CONTACTOS ||--o{ ARCHIVOS : "tiene"
-  ETAPAS ||--o{ OPORTUNIDADES : "clasifica"
-  OPORTUNIDADES |o--o{ ACTIVIDADES : "da seguimiento"
-  OPORTUNIDADES ||--o{ OPORTUNIDAD_PRODUCTO : "incluye"
-  PRODUCTOS ||--o{ OPORTUNIDAD_PRODUCTO : "se cotiza en"
+  ROLES ||--o{ USUARIOS : ""
+  ROLES ||--o{ ROL_PERMISO : ""
+  PERMISOS ||--o{ ROL_PERMISO : ""
+  USUARIOS |o--o{ EMPRESAS : ""
+  USUARIOS |o--o{ CONTACTOS : ""
+  USUARIOS ||--o{ OPORTUNIDADES : ""
+  USUARIOS ||--o{ ACTIVIDADES : ""
+  USUARIOS ||--o{ NOTAS : ""
+  USUARIOS ||--o{ ARCHIVOS : ""
+  USUARIOS ||--o{ NOTIFICACIONES : ""
+  EMPRESAS |o--o{ CONTACTOS : ""
+  EMPRESAS ||--o{ OPORTUNIDADES : ""
+  CONTACTOS |o--o{ OPORTUNIDADES : ""
+  CONTACTOS |o--o{ ACTIVIDADES : ""
+  CONTACTOS ||--o{ NOTAS : ""
+  CONTACTOS ||--o{ ARCHIVOS : ""
+  ETAPAS ||--o{ OPORTUNIDADES : ""
+  OPORTUNIDADES |o--o{ ACTIVIDADES : ""
+  OPORTUNIDADES ||--o{ OPORTUNIDAD_PRODUCTO : ""
+  PRODUCTOS ||--o{ OPORTUNIDAD_PRODUCTO : ""
   ROLES {
     tinyint id PK
     varchar nombre UK
