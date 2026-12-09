@@ -51,3 +51,33 @@ function requiere_login(): array
     }
     return $_SESSION['usuario'];
 }
+
+function puede(string $permiso): bool
+{
+    static $permisos;
+    if ($permisos === null) {
+        $st = db()->prepare(
+            "SELECT p.clave FROM usuarios u
+             JOIN rol_permiso rp ON rp.rol_id = u.rol_id
+             JOIN permisos p ON p.id = rp.permiso_id
+             WHERE u.id = ? AND u.estado = 'activo'"
+        );
+        $st->execute([requiere_login()['id']]);
+        $permisos = $st->fetchAll(PDO::FETCH_COLUMN);
+    }
+    return in_array($permiso, $permisos, true);
+}
+
+function puede_editar(?int $responsable_id): bool
+{
+    return puede('editar_todo')
+        || (puede('editar_propios') && $responsable_id === (int) requiere_login()['id']);
+}
+
+function requiere_permiso(string $permiso): void
+{
+    if (!puede($permiso)) {
+        http_response_code(403);
+        exit('No tienes permiso para realizar esta acción. <a href="dashboard.php">Volver al Dashboard</a>');
+    }
+}
