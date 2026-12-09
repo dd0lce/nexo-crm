@@ -32,6 +32,38 @@ function usuarios_asignables(?int $actual): array
     return $st->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
+function leer_campos(array $campos): array
+{
+    $datos = [];
+    $error = '';
+    foreach ($campos as $campo => $def) {
+        $datos[$campo] = trim($_POST[$campo] ?? '') ?: null;
+        if (($def[3] ?? false) && !$datos[$campo]) {
+            $error = "$def[0] es obligatorio.";
+        } elseif (mb_strlen($datos[$campo] ?? '') > $def[1]) {
+            $error = "$def[0] admite máximo $def[1] caracteres.";
+        }
+    }
+    return [$datos, $error];
+}
+
+function campos_texto(array $campos, array $fila): string
+{
+    $html = '';
+    foreach ($campos as $campo => $def) {
+        $html .= '<label class="campo"><span>' . e($def[0]) . '</span><input type="' . $def[2] . '" name="' . $campo
+            . '" value="' . e($fila[$campo]) . '" maxlength="' . $def[1] . '"' . (($def[3] ?? false) ? ' required' : '') . '></label>';
+    }
+    return $html;
+}
+
+function guardar(string $tabla, array $datos, int $id): void
+{
+    $sql = ($id ? 'UPDATE' : 'INSERT INTO') . " $tabla SET " . implode(' = ?, ', array_keys($datos)) . ' = ?'
+        . ($id ? ' WHERE id = ?' : '');
+    db()->prepare($sql)->execute([...array_values($datos), ...($id ? [$id] : [])]);
+}
+
 function layout_inicio(string $actual): array
 {
     $u = requiere_login();
