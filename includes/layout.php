@@ -16,6 +16,22 @@ function icono(string $nombre, float $w, float $h): string
     return '<span class="ic"><img src="assets/icons/' . $nombre . '.svg" width="' . $w . '" height="' . $h . '" alt=""></span>';
 }
 
+function opciones(array $opciones, mixed $actual): string
+{
+    $html = '';
+    foreach ($opciones as $valor => $texto) {
+        $html .= '<option value="' . e((string) $valor) . '"' . ((string) $valor === (string) $actual ? ' selected' : '') . '>' . e($texto) . '</option>';
+    }
+    return $html;
+}
+
+function usuarios_asignables(?int $actual): array
+{
+    $st = db()->prepare("SELECT id, CONCAT(nombre, ' ', apellido) FROM usuarios WHERE estado = 'activo' OR id = ? ORDER BY nombre, apellido");
+    $st->execute([$actual]);
+    return $st->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
 function layout_inicio(string $actual): array
 {
     $u = requiere_login();
