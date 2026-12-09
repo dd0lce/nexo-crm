@@ -25,6 +25,7 @@ login.php          Valida contra la BD (password_verify, bloqueo por intentos)
 logout.php         Cierra sesión
 dashboard.php      Página principal (Figma 02)
 contactos.php … configuracion.php   Páginas destino de cada módulo
+buscar.php         Búsqueda global (contactos, empresas y oportunidades)
 includes/config.php   Conexión PDO + sesión (credenciales en includes/config.local.php, ignorado por git)
 includes/layout.php   Sidebar + topbar compartidos
 adjuntos.php       Notas y archivos de contactos (alta, baja y descarga)
