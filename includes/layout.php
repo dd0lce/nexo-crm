@@ -21,6 +21,13 @@ function layout_inicio(string $actual): array
     $u = requiere_login();
     $iniciales = mb_substr($u['nombre'], 0, 1) . mb_substr($u['apellido'], 0, 1);
     $titulo = MODULOS[$actual][0];
+    $notifs = db()->prepare('SELECT id, titulo, mensaje, leida FROM notificaciones WHERE usuario_id = ?
+        ORDER BY leida, creado_en DESC, id DESC LIMIT 5');
+    $notifs->execute([$u['id']]);
+    $notifs = $notifs->fetchAll();
+    $sinLeer = db()->prepare('SELECT COUNT(*) FROM notificaciones WHERE usuario_id = ? AND NOT leida');
+    $sinLeer->execute([$u['id']]);
+    $sinLeer = (int) $sinLeer->fetchColumn();
     ?>
 <!doctype html>
 <html lang="es">
@@ -66,7 +73,21 @@ function layout_inicio(string $actual): array
         <input type="search" placeholder="Buscar contactos, empresas, oportunidades…" aria-label="Buscar">
       </label>
       <div class="acciones">
-        <span class="notif" title="Notificaciones"><?= icono('campana', 16.6668, 18.3378) ?><i></i></span>
+        <details class="perfil notif-menu">
+          <summary class="notif" title="Notificaciones" aria-label="Notificaciones<?= $sinLeer ? " ($sinLeer sin leer)" : '' ?>">
+            <?= icono('campana', 16.6668, 18.3378) ?><?php if ($sinLeer): ?><i></i><?php endif; ?>
+          </summary>
+          <form class="menu notifs" method="post" action="notificaciones.php">
+            <input type="hidden" name="volver" value="<?= e(basename($_SERVER['PHP_SELF'])) ?>">
+            <div class="notifs-titulo"><strong>Notificaciones</strong>
+              <?php if ($sinLeer): ?><button name="todas" value="1">Marcar todas como leídas</button><?php endif; ?></div>
+            <?php foreach ($notifs as $n): ?>
+              <button class="notif-item<?= $n['leida'] ? '' : ' nueva' ?>" name="id" value="<?= (int) $n['id'] ?>">
+                <strong><?= e($n['titulo']) ?></strong><small><?= e($n['mensaje']) ?></small></button>
+            <?php endforeach; ?>
+            <?php if (!$notifs): ?><p class="tenue">Sin notificaciones</p><?php endif; ?>
+          </form>
+        </details>
         <span class="sep"></span>
         <details class="perfil">
           <summary>
