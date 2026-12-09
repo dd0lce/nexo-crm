@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/includes/layout.php';
+require __DIR__ . '/includes/adjuntos.php';
 
 const CAMPOS = [
     'nombre'   => ['Nombre', 60, 'text', true],
@@ -10,12 +11,20 @@ const CAMPOS = [
     'cliente_desde' => ['Cliente desde', 10, 'date'],
 ];
 const ESTADOS = ['prospecto' => 'Prospecto', 'cliente' => 'Cliente', 'inactivo' => 'Inactivo'];
+const AVISOS = [
+    'guardado'  => 'Contacto guardado.',
+    'eliminado' => 'Contacto eliminado.',
+    'nota'      => 'Nota agregada.',
+    'archivo'   => 'Archivo subido.',
+    'borrado'   => 'Elemento eliminado.',
+];
 const BADGE_ESTADO = ['prospecto' => 'aviso', 'cliente' => 'exito', 'inactivo' => 'neutro'];
 
 $yo = (int) requiere_login()['id'];
 $id = (int) ($_GET['id'] ?? 0);
 $contacto = array_fill_keys(array_keys(CAMPOS), null) + ['estado' => 'prospecto', 'empresa_id' => null, 'responsable_id' => $yo];
-$error = '';
+$ok = AVISOS[$_GET['ok'] ?? ''] ?? '';
+$error = ERRORES_ADJUNTO[$_GET['error'] ?? ''] ?? '';
 
 if ($id) {
     $st = db()->prepare('SELECT * FROM contactos WHERE id = ? AND (? = 1 OR responsable_id = ?)');
@@ -36,7 +45,11 @@ $empresas = $st->fetchAll(PDO::FETCH_KEY_PAIR);
 
 if (isset($_POST['eliminar'])) {
     requiere_permiso('eliminar');
+    $st = db()->prepare('SELECT ruta FROM archivos WHERE contacto_id = ?');
+    $st->execute([$id]);
+    $rutas = $st->fetchAll(PDO::FETCH_COLUMN);
     db()->prepare('DELETE FROM contactos WHERE id = ?')->execute([$id]);
+    array_map('borrar_archivo', $rutas);
     header('Location: contactos.php?ok=eliminado');
     exit;
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -76,6 +89,7 @@ if ($id || isset($_GET['nuevo'])) {
           <h1 class="h1"><?= e($titulo) ?></h1>
         </div>
       </div>
+      <?php if ($ok && !$error): ?><div class="alerta" role="status"><?= $ok ?></div><?php endif; ?>
       <?php if ($error): ?><div class="alerta alerta-error" role="alert"><?= e($error) ?></div><?php endif; ?>
       <form class="tarjeta" method="post">
         <fieldset class="formulario"<?= $editable ? '' : ' disabled' ?>>
@@ -103,6 +117,7 @@ if ($id || isset($_GET['nuevo'])) {
           <?php endif; ?>
         </div>
       </form>
+      <?php if ($id) { seccion_adjuntos('c.id', $id, $editable); } ?>
     <?php
     layout_fin();
     exit;
@@ -115,7 +130,6 @@ $st = db()->prepare("SELECT c.*, em.nombre empresa, CONCAT(u.nombre, ' ', u.apel
     ORDER BY c.nombre, c.apellido");
 $st->execute([(int) puede('ver_todo'), $yo, '%' . addcslashes($q, '%_\\') . '%']);
 $contactos = $st->fetchAll();
-$ok = ['guardado' => 'Contacto guardado.', 'eliminado' => 'Contacto eliminado.'][$_GET['ok'] ?? ''] ?? '';
 
 layout_inicio('contactos');
 ?>
