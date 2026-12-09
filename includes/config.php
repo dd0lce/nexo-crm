@@ -34,7 +34,11 @@ function db(): PDO
         'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '" . date('P') . "'",
+        ]
     );
 }
 
@@ -45,7 +49,14 @@ function e(?string $s): string
 
 function requiere_login(): array
 {
-    if (empty($_SESSION['usuario'])) {
+    static $activo;
+    if (!empty($_SESSION['usuario']) && $activo === null) {
+        $st = db()->prepare("SELECT 1 FROM usuarios WHERE id = ? AND estado = 'activo'");
+        $st->execute([$_SESSION['usuario']['id']]);
+        $activo = (bool) $st->fetchColumn();
+    }
+    if (!$activo) {
+        unset($_SESSION['usuario']);
         header('Location: index.html');
         exit;
     }
@@ -60,7 +71,7 @@ function puede(string $permiso): bool
             "SELECT p.clave FROM usuarios u
              JOIN rol_permiso rp ON rp.rol_id = u.rol_id
              JOIN permisos p ON p.id = rp.permiso_id
-             WHERE u.id = ? AND u.estado = 'activo'"
+             WHERE u.id = ?"
         );
         $st->execute([requiere_login()['id']]);
         $permisos = $st->fetchAll(PDO::FETCH_COLUMN);

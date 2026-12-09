@@ -98,6 +98,7 @@ function layout_inicio(string $actual): array
     <nav class="nav">
       <span class="nav-seccion">TODAS LAS APPS</span>
       <?php foreach (MODULOS as $clave => [$nombre, $color, $ic, $w, $h]): ?>
+        <?php if ($clave === 'configuracion' && !puede('administrar_usuarios')) { continue; } ?>
         <a href="<?= $clave ?>.php" class="<?= $clave === $actual ? 'activo' : '' ?>"<?= $clave === $actual ? ' aria-current="page"' : '' ?>>
           <span class="nav-ic" style="background:<?= $color ?>"><?= icono($ic, $w, $h) ?></span>
           <?= e($nombre) ?>
@@ -144,7 +145,7 @@ function layout_inicio(string $actual): array
             <?= icono('abajo', 11.6667, 6.66667) ?>
           </summary>
           <div class="menu">
-            <a href="configuracion.php">Configuración</a>
+            <?php if (puede('administrar_usuarios')): ?><a href="configuracion.php">Configuración</a><?php endif; ?>
             <a href="logout.php">Cerrar sesión</a>
           </div>
         </details>
