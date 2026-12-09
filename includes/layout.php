@@ -68,7 +68,7 @@ function layout_inicio(string $actual): array
 {
     $u = requiere_login();
     $iniciales = mb_substr($u['nombre'], 0, 1) . mb_substr($u['apellido'], 0, 1);
-    $titulo = MODULOS[$actual][0];
+    $titulo = MODULOS[$actual][0] ?? 'Búsqueda';
     $notifs = db()->prepare('SELECT id, titulo, mensaje, leida FROM notificaciones WHERE usuario_id = ?
         ORDER BY leida, creado_en DESC, id DESC LIMIT 5');
     $notifs->execute([$u['id']]);
@@ -117,10 +117,10 @@ function layout_inicio(string $actual): array
 
   <div class="principal">
     <header class="topbar">
-      <label class="buscar">
+      <form class="buscar" action="buscar.php" role="search">
         <?= icono('buscar', 16.6667, 16.6667) ?>
-        <input type="search" placeholder="Buscar contactos, empresas, oportunidades…" aria-label="Buscar">
-      </label>
+        <input type="search" name="q" value="<?= $actual === 'buscar' ? e($_GET['q'] ?? '') : '' ?>" placeholder="Buscar contactos, empresas, oportunidades…" aria-label="Buscar" required>
+      </form>
       <div class="acciones">
         <details class="perfil notif-menu">
           <summary class="notif" title="Notificaciones" aria-label="Notificaciones<?= $sinLeer ? " ($sinLeer sin leer)" : '' ?>">
