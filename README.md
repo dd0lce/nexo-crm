@@ -27,6 +27,8 @@ dashboard.php      Página principal (Figma 02)
 contactos.php … configuracion.php   Páginas destino de cada módulo
 includes/config.php   Conexión PDO + sesión (credenciales en includes/config.local.php, ignorado por git)
 includes/layout.php   Sidebar + topbar compartidos
+adjuntos.php       Notas y archivos de contactos (alta, baja y descarga)
+uploads/           Archivos subidos, sin acceso web directo (debe tener permiso de escritura)
 assets/            CSS e iconos SVG exportados de Figma
 database/schema.sql
 docs/              MER

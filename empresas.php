@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/includes/layout.php';
+require __DIR__ . '/includes/adjuntos.php';
 
 const CAMPOS = [
     'nombre'    => ['Nombre', 120, 'text', true],
@@ -105,6 +106,7 @@ if ($id || isset($_GET['nueva'])) {
           <?php endif; ?>
         </div>
       </form>
+      <?php if ($id) { seccion_adjuntos('c.empresa_id', $id, false); } ?>
     <?php
     layout_fin();
     exit;
