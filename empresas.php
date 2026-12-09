@@ -2,7 +2,7 @@
 require __DIR__ . '/includes/layout.php';
 
 const CAMPOS = [
-    'nombre'    => ['Nombre', 120, 'text'],
+    'nombre'    => ['Nombre', 120, 'text', true],
     'rfc'       => ['RFC', 13, 'text'],
     'industria' => ['Industria', 80, 'text'],
     'telefono'  => ['Teléfono', 20, 'tel'],
@@ -45,12 +45,8 @@ if (isset($_POST['eliminar'])) {
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $editable || requiere_permiso('editar_todo');
 
-    foreach (CAMPOS as $campo => [$etiqueta, $max]) {
-        $empresa[$campo] = trim($_POST[$campo] ?? '') ?: null;
-        if (mb_strlen($empresa[$campo] ?? '') > $max) {
-            $error = "$etiqueta admite máximo $max caracteres.";
-        }
-    }
+    [$datos, $error] = leer_campos(CAMPOS);
+    $empresa = $datos + $empresa;
     $empresa['rfc'] = $empresa['rfc'] ? mb_strtoupper($empresa['rfc']) : null;
     $empresa['estado'] = ($_POST['estado'] ?? '') === 'inactiva' ? 'inactiva' : 'activa';
     if (puede('editar_todo')) {
@@ -58,20 +54,15 @@ if (isset($_POST['eliminar'])) {
         $empresa['responsable_id'] = isset($usuarios[$responsable]) ? $responsable : null;
     }
 
-    if (!$empresa['nombre']) {
-        $error = 'El nombre es obligatorio.';
-    } elseif ($empresa['rfc'] && !preg_match('/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/u', $empresa['rfc'])) {
-        $error = 'El RFC no tiene un formato válido.';
-    } elseif ($empresa['sitio_web'] && !preg_match('~^https?://[^\s/]+~i', $empresa['sitio_web'])) {
-        $error = 'El sitio web debe empezar con http:// o https://.';
-    }
+    $error = $error ?: match (true) {
+        $empresa['rfc'] && !preg_match('/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/u', $empresa['rfc']) => 'El RFC no tiene un formato válido.',
+        $empresa['sitio_web'] && !preg_match('~^https?://[^\s/]+~i', $empresa['sitio_web']) => 'El sitio web debe empezar con http:// o https://.',
+        default => '',
+    };
 
     if (!$error) {
-        $datos = array_intersect_key($empresa, CAMPOS + ['estado' => 1, 'responsable_id' => 1]);
-        $sql = ($id ? 'UPDATE' : 'INSERT INTO') . ' empresas SET ' . implode(' = ?, ', array_keys($datos)) . ' = ?'
-            . ($id ? ' WHERE id = ?' : '');
         try {
-            db()->prepare($sql)->execute([...array_values($datos), ...($id ? [$id] : [])]);
+            guardar('empresas', array_intersect_key($empresa, CAMPOS + ['estado' => 1, 'responsable_id' => 1]), $id);
             header('Location: empresas.php?ok=guardada');
             exit;
         } catch (PDOException $e) {
@@ -95,10 +86,7 @@ if ($id || isset($_GET['nueva'])) {
       <?php if ($error): ?><div class="alerta alerta-error" role="alert"><?= e($error) ?></div><?php endif; ?>
       <form class="tarjeta" method="post">
         <fieldset class="formulario"<?= $editable ? '' : ' disabled' ?>>
-          <?php foreach (CAMPOS as $campo => [$etiqueta, $max, $tipo]): ?>
-            <label class="campo"><span><?= $etiqueta ?></span>
-              <input type="<?= $tipo ?>" name="<?= $campo ?>" value="<?= e($empresa[$campo]) ?>" maxlength="<?= $max ?>"<?= $campo === 'nombre' ? ' required' : '' ?>></label>
-          <?php endforeach; ?>
+          <?= campos_texto(CAMPOS, $empresa) ?>
           <label class="campo"><span>Estado</span>
             <select name="estado">
               <?= opciones(['activa' => 'Activa', 'inactiva' => 'Inactiva'], $empresa['estado']) ?>
