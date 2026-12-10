@@ -183,9 +183,20 @@ tr:last-child td { border-bottom: 0; }
 .filtros .btn { height: 40px; }
 
 .formulario { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding: 20px; border: 0; min-width: 0; }
+.formulario select { width: 100%; min-width: 0; }
 .formulario-botones { display: flex; justify-content: space-between; gap: 12px; padding: 0 20px 20px; }
 .btn-peligro { background: var(--superficie); border-color: var(--error); color: var(--error); }
 .alerta-error { background: var(--error-fondo); border-color: var(--error); color: var(--error); }
+
+.pipeline { display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+.etapa { display: grid; gap: 12px; min-width: 0; }
+.etapa-titulo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.etapa-titulo h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.oportunidad { display: grid; gap: 4px; padding: 14px; overflow-wrap: anywhere; }
+.oportunidad span { color: var(--texto-secundario); }
+.oportunidad strong { font-weight: 600; }
+.oportunidad form { display: flex; gap: 8px; margin-top: 8px; }
+.oportunidad select { flex: 1; min-width: 0; height: 36px; padding: 0 8px; }
 
 .vacio { display: grid; justify-items: center; gap: 12px; padding: 64px 20px; text-align: center; }
 .vacio p { color: var(--texto-secundario); }

@@ -13,11 +13,6 @@ const TIPOS = [
 ];
 const BADGE_ETAPA = ['Propuesta' => 'aviso', 'Negociación' => 'info', 'Ganado' => 'exito'];
 
-function dinero(float $v): string
-{
-    return '$' . number_format($v, 0, ',', '.');
-}
-
 function dia_mes(int $t): string
 {
     return date('j', $t) . ' ' . mb_substr(MESES[date('n', $t) - 1], 0, 3);
@@ -82,7 +77,7 @@ $recientes = $db->query("SELECT o.nombre, em.nombre empresa, e.nombre etapa, o.v
         </div>
         <div class="botones">
           <button class="btn btn-secundario" type="button">Exportar</button>
-          <a class="btn btn-primario" href="oportunidades.php"><?= icono('mas', 13.3333, 13.3333) ?> Nueva oportunidad</a>
+          <a class="btn btn-primario" href="oportunidades.php?nueva"><?= icono('mas', 13.3333, 13.3333) ?> Nueva oportunidad</a>
         </div>
       </div>
 
