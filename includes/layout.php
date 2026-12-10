@@ -16,6 +16,11 @@ function icono(string $nombre, float $w, float $h): string
     return '<span class="ic"><img src="assets/icons/' . $nombre . '.svg" width="' . $w . '" height="' . $h . '" alt=""></span>';
 }
 
+function dinero(float $v, int $decimales = 0): string
+{
+    return '$' . number_format($v, $decimales, ',', '.');
+}
+
 function opciones(array $opciones, mixed $actual): string
 {
     $html = '';
