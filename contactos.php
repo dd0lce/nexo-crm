@@ -14,10 +14,7 @@ const ESTADOS = ['prospecto' => 'Prospecto', 'cliente' => 'Cliente', 'inactivo' 
 const AVISOS = [
     'guardado'  => 'Contacto guardado.',
     'eliminado' => 'Contacto eliminado.',
-    'nota'      => 'Nota agregada.',
-    'archivo'   => 'Archivo subido.',
-    'borrado'   => 'Elemento eliminado.',
-];
+] + AVISOS_ADJUNTO;
 const BADGE_ESTADO = ['prospecto' => 'aviso', 'cliente' => 'exito', 'inactivo' => 'neutro'];
 
 $yo = (int) requiere_login()['id'];
@@ -117,7 +114,7 @@ if ($id || isset($_GET['nuevo'])) {
           <?php endif; ?>
         </div>
       </form>
-      <?php if ($id) { seccion_adjuntos('c.id', $id, $editable); } ?>
+      <?php if ($id) { seccion_adjuntos('contacto', $id, $editable); } ?>
     <?php
     layout_fin();
     exit;

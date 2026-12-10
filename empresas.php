@@ -11,11 +11,16 @@ const CAMPOS = [
     'direccion' => ['Dirección', 200, 'text'],
     'ciudad'    => ['Ciudad', 80, 'text'],
 ];
+const AVISOS = [
+    'guardada'  => 'Empresa guardada.',
+    'eliminada' => 'Empresa eliminada.',
+] + AVISOS_ADJUNTO;
 
 $yo = (int) requiere_login()['id'];
 $id = (int) ($_GET['id'] ?? 0);
 $empresa = array_fill_keys(array_keys(CAMPOS), null) + ['estado' => 'activa', 'responsable_id' => $yo];
-$error = '';
+$ok = AVISOS[$_GET['ok'] ?? ''] ?? '';
+$error = ERRORES_ADJUNTO[$_GET['error'] ?? ''] ?? '';
 
 if ($id) {
     $st = db()->prepare('SELECT * FROM empresas WHERE id = ? AND (? = 1 OR responsable_id = ?)');
@@ -33,8 +38,12 @@ $usuarios = usuarios_asignables($empresa['responsable_id']);
 
 if (isset($_POST['eliminar'])) {
     requiere_permiso('eliminar');
+    $st = db()->prepare('SELECT ruta FROM archivos WHERE empresa_id = ?');
+    $st->execute([$id]);
+    $rutas = $st->fetchAll(PDO::FETCH_COLUMN);
     try {
         db()->prepare('DELETE FROM empresas WHERE id = ?')->execute([$id]);
+        array_map('borrar_archivo', $rutas);
         header('Location: empresas.php?ok=eliminada');
         exit;
     } catch (PDOException $e) {
@@ -84,6 +93,7 @@ if ($id || isset($_GET['nueva'])) {
           <h1 class="h1"><?= e($titulo) ?></h1>
         </div>
       </div>
+      <?php if ($ok && !$error): ?><div class="alerta" role="status"><?= $ok ?></div><?php endif; ?>
       <?php if ($error): ?><div class="alerta alerta-error" role="alert"><?= e($error) ?></div><?php endif; ?>
       <form class="tarjeta" method="post">
         <fieldset class="formulario"<?= $editable ? '' : ' disabled' ?>>
@@ -102,11 +112,11 @@ if ($id || isset($_GET['nueva'])) {
           <?php if ($editable): ?><button class="btn btn-primario">Guardar</button><?php endif; ?>
           <?php if ($id && puede('eliminar')): ?>
             <button class="btn btn-peligro" name="eliminar" value="1" formnovalidate
-                    onclick="return confirm('¿Eliminar esta empresa? Sus contactos se conservan sin empresa.')">Eliminar</button>
+                    onclick="return confirm('¿Eliminar esta empresa? También se borran sus notas y archivos. Sus contactos se conservan sin empresa.')">Eliminar</button>
           <?php endif; ?>
         </div>
       </form>
-      <?php if ($id) { seccion_adjuntos('c.empresa_id', $id, false); } ?>
+      <?php if ($id) { seccion_adjuntos('empresa', $id, $editable); } ?>
     <?php
     layout_fin();
     exit;
@@ -119,7 +129,6 @@ $st = db()->prepare("SELECT e.*, CONCAT(u.nombre, ' ', u.apellido) responsable
     ORDER BY e.nombre");
 $st->execute([(int) puede('ver_todo'), $yo, '%' . addcslashes($q, '%_\\') . '%']);
 $empresas = $st->fetchAll();
-$ok = ['guardada' => 'Empresa guardada.', 'eliminada' => 'Empresa eliminada.'][$_GET['ok'] ?? ''] ?? '';
 
 layout_inicio('empresas');
 ?>
