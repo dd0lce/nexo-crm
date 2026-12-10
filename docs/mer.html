@@ -17,8 +17,10 @@ erDiagram
   EMPRESAS ||--o{ OPORTUNIDADES : ""
   CONTACTOS |o--o{ OPORTUNIDADES : ""
   CONTACTOS |o--o{ ACTIVIDADES : ""
-  CONTACTOS ||--o{ NOTAS : ""
-  CONTACTOS ||--o{ ARCHIVOS : ""
+  CONTACTOS |o--o{ NOTAS : ""
+  CONTACTOS |o--o{ ARCHIVOS : ""
+  EMPRESAS |o--o{ NOTAS : ""
+  EMPRESAS |o--o{ ARCHIVOS : ""
   ETAPAS ||--o{ OPORTUNIDADES : ""
   OPORTUNIDADES |o--o{ ACTIVIDADES : ""
   OPORTUNIDADES ||--o{ OPORTUNIDAD_PRODUCTO : ""
@@ -126,6 +128,7 @@ erDiagram
   NOTAS {
     int id PK
     int contacto_id FK
+    int empresa_id FK
     int usuario_id FK
     text contenido
     timestamp creado_en
@@ -133,6 +136,7 @@ erDiagram
   ARCHIVOS {
     int id PK
     int contacto_id FK
+    int empresa_id FK
     int usuario_id FK
     varchar nombre
     varchar ruta

@@ -137,17 +137,20 @@ CREATE TABLE actividades (
 
 CREATE TABLE notas (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  contacto_id     INT UNSIGNED NOT NULL,
+  contacto_id     INT UNSIGNED NULL,
+  empresa_id      INT UNSIGNED NULL,
   usuario_id      INT UNSIGNED NOT NULL,
   contenido       TEXT NOT NULL,
   creado_en       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notas_contacto FOREIGN KEY (contacto_id) REFERENCES contactos(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notas_empresa  FOREIGN KEY (empresa_id)  REFERENCES empresas(id)  ON DELETE CASCADE,
   CONSTRAINT fk_notas_usuario  FOREIGN KEY (usuario_id)  REFERENCES usuarios(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE archivos (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  contacto_id     INT UNSIGNED NOT NULL,
+  contacto_id     INT UNSIGNED NULL,
+  empresa_id      INT UNSIGNED NULL,
   usuario_id      INT UNSIGNED NOT NULL,
   nombre          VARCHAR(150) NOT NULL,
   ruta            VARCHAR(255) NOT NULL,
@@ -155,6 +158,7 @@ CREATE TABLE archivos (
   tamano_bytes    INT UNSIGNED,
   creado_en       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_arch_contacto FOREIGN KEY (contacto_id) REFERENCES contactos(id) ON DELETE CASCADE,
+  CONSTRAINT fk_arch_empresa  FOREIGN KEY (empresa_id)  REFERENCES empresas(id)  ON DELETE CASCADE,
   CONSTRAINT fk_arch_usuario  FOREIGN KEY (usuario_id)  REFERENCES usuarios(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

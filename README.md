@@ -4,7 +4,7 @@ Arquitectura de datos y esqueleto funcional del CRM corporativo (UABCS), basado 
 
 - **MER:** [`docs/MER.png`](docs/MER.png) · [`docs/MER.pdf`](docs/MER.pdf) · fuente en [`docs/mer.html`](docs/mer.html)
 - **Base de datos:** 14 tablas — roles, permisos, rol_permiso, usuarios, empresas, contactos, etapas, oportunidades, productos, oportunidad_producto, actividades, notas, archivos, notificaciones.
-- **Script SQL:** [`database/schema.sql`](database/schema.sql) (tablas + datos de prueba)
+- **Script SQL:** [`database/schema.sql`](database/schema.sql) (tablas + datos de prueba). Borra y recrea todo; si la BD ya está instalada, ejecutar una vez [`database/migracion_adjuntos_empresa.sql`](database/migracion_adjuntos_empresa.sql)
 - **Stack:** HTML, CSS y PHP 8 (PDO) + MySQL. Sin frameworks.
 
 ## Usuarios de prueba
@@ -28,7 +28,7 @@ contactos.php … configuracion.php   Páginas destino de cada módulo
 buscar.php         Búsqueda global (contactos, empresas y oportunidades)
 includes/config.php   Conexión PDO + sesión (credenciales en includes/config.local.php, ignorado por git)
 includes/layout.php   Sidebar + topbar compartidos
-adjuntos.php       Notas y archivos de contactos (alta, baja y descarga)
+adjuntos.php       Notas y archivos de contactos y empresas (alta, baja y descarga)
 uploads/           Archivos subidos, sin acceso web directo (debe tener permiso de escritura)
 assets/            CSS e iconos SVG exportados de Figma
 database/schema.sql
